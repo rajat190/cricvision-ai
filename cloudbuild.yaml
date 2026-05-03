@@ -1,0 +1,35 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/cricvision-ai', '.']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/cricvision-ai']
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'cricvision-ai'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/cricvision-ai'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--memory'
+      - '1Gi'
+      - '--cpu'
+      - '1'
+      - '--timeout'
+      - '300'
+      - '--set-env-vars'
+      - 'GOOGLE_API_KEY=${_GOOGLE_API_KEY},GCP_PROJECT_ID=$PROJECT_ID,GCP_BUCKET_NAME=${_BUCKET_NAME}'
+
+substitutions:
+  _GOOGLE_API_KEY: ''
+  _BUCKET_NAME: 'cricket-analyzer-media'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
